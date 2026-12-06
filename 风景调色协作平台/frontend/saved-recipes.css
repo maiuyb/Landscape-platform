@@ -20,6 +20,41 @@
   -webkit-backdrop-filter: blur(6px);
 }
 
+/* 标题行常驻：让内容区自己滚动，关闭按钮不会被滚出视野；
+   内边距从弹窗挪到标题行与内容区上，滚动条才能贴到弹窗右边而不缩小弹窗。
+   注意 display 只能写在 [open] 上：否则会盖掉浏览器对 <dialog> 的
+   dialog:not([open]) { display: none }，让关闭的弹窗以卡片形式排在页面里。 */
+#savedRecipesDialog {
+  overflow: hidden;
+  padding: 0;
+}
+
+#savedRecipesDialog:not([open]) {
+  display: none;
+}
+
+#savedRecipesDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#savedRecipesDialog .saved-recipes-heading {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 26px 28px 14px;
+  border-bottom: 1px solid rgba(23, 24, 23, 0.08);
+}
+
+#savedRecipesDialog #savedLibraryContent {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 28px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 24, 23, 0.28) transparent;
+}
+
 .saved-recipes-heading {
   display: flex;
   justify-content: space-between;
@@ -279,4 +314,130 @@
   .saved-recipe-field{display:block}
   .saved-recipe-field-label{display:block;margin-bottom:2px}
   .saved-recipe-summary-actions{gap:6px}
+}
+
+/* 作品原图弹窗 */
+.saved-recipes-source-dialog {
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 32px));
+  max-height: 88vh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(23, 24, 23, 0.14);
+  border-top: 3px solid var(--bronze, var(--gallery-bronze, #8C653E));
+  border-radius: 14px;
+  background: var(--paper, var(--gallery-bg, #FAF9F6));
+  color: var(--ink, var(--gallery-ink, #171817));
+  box-shadow: 0 36px 80px -24px rgba(20, 22, 20, 0.28);
+}
+
+/* 关闭时保持 display:none，否则会以空盒子样式排在页面流里 */
+.saved-recipes-source-dialog:not([open]) {
+  display: none;
+}
+
+.saved-recipes-source-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.saved-recipes-source-dialog::backdrop {
+  background: rgba(23, 24, 23, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.saved-recipe-source-heading {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid rgba(23, 24, 23, 0.08);
+}
+
+.saved-recipe-source-heading h2 {
+  margin: 0;
+  font-family: var(--gallery-serif, "Songti SC", "Noto Serif SC", Georgia, serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.saved-recipe-source-heading button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(23, 24, 23, 0.16);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink, #171817);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.saved-recipe-source-heading button:hover {
+  background: rgba(23, 24, 23, 0.06);
+}
+
+.saved-recipe-source-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: auto;
+}
+
+.saved-recipe-source-compare {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.saved-recipe-source-card {
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(23, 24, 23, 0.1);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.saved-recipe-source-card img {
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+  border-radius: 6px;
+  background: rgba(23, 24, 23, 0.04);
+}
+
+.saved-recipe-source-card figcaption {
+  text-align: center;
+  font: 13px/1.6 var(--gallery-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif);
+  color: #6B6B63;
+}
+
+.saved-recipe-source-empty {
+  margin: 28px 0;
+  font: 14px/1.7 var(--gallery-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif);
+  color: #8A4B3E;
+  text-align: center;
+}
+
+.saved-recipe-source-caption {
+  margin: 0;
+  font: 13px/1.6 var(--gallery-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif);
+  color: #6B6B63;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .saved-recipe-source-compare { grid-template-columns: 1fr; }
 }

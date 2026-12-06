@@ -99,6 +99,34 @@ def saved_recipes():
         conn.close()
 
 
+@saved_recipes_bp.route('/api/me/saved-recipes/<int:saved_id>/source', methods=['GET'])
+@login_required
+def saved_recipe_source(saved_id):
+    """常用配方关联作品的原图信息，仅供弹窗查看，不跳转社区、不改变作品可见性。"""
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT source_recipe_id FROM saved_recipes WHERE id = ? AND user_id = ?',
+                           (saved_id, g.current_user['id'])).fetchone()
+        if not row:
+            return jsonify({'error': '常用配方不存在'}), 404
+        if not row['source_recipe_id']:
+            return jsonify({'error': '这份配方没有关联的作品原图'}), 404
+        work = conn.execute('SELECT id, name, author, cover_before, cover_after, deleted_at FROM recipes WHERE id = ?',
+                            (row['source_recipe_id'],)).fetchone()
+        if not work:
+            return jsonify({'error': '原作品已不存在'}), 404
+        return jsonify({
+            'id': work['id'],
+            'name': work['name'] or '',
+            'author': work['author'] or '',
+            'cover_before': work['cover_before'] or '',
+            'cover_after': work['cover_after'] or '',
+            'deleted': bool(work['deleted_at']),
+        })
+    finally:
+        conn.close()
+
+
 @saved_recipes_bp.route('/api/me/saved-recipes/<int:saved_id>', methods=['PATCH', 'DELETE'])
 @login_required
 def change_saved_recipe(saved_id):
